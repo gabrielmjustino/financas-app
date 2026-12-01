@@ -1,8 +1,15 @@
 import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
 import { TABLES, type Data, type Settings, type Table } from './types';
 
-const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+/**
+ * Aceita a URL do projeto mesmo se colada com caminho a mais
+ * (ex.: "https://xxx.supabase.co/rest/v1/" copiado da tela Data API).
+ */
+const cleanUrl = (u: string | undefined) =>
+  u?.trim().replace(/^["']|["']$/g, '').replace(/\/+$/, '').replace(/\/(rest|auth|storage)\/v1.*$/i, '').replace(/\/+$/, '') || undefined;
+
+const url = cleanUrl(import.meta.env.VITE_SUPABASE_URL as string | undefined);
+const key = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim().replace(/^["']|["']$/g, '') || undefined;
 
 export const supabaseConfigured = Boolean(url && key);
 export const supabase: SupabaseClient | null = supabaseConfigured
